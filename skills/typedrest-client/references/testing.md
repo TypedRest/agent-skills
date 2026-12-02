@@ -15,11 +15,11 @@ What to cover in a client library:
 
 ## Mock HTTP server
 
-| Language    | Tool                                                  | How the client is pointed at it                                   |
-| ----------- | ----------------------------------------------------- | ----------------------------------------------------------------- |
-| C#          | `RichardSzalay.MockHttp`                              | `new MyClient(new HttpClient(mock) { BaseAddress = ... })`; needs an `HttpClient` constructor on the client |
-| Kotlin/Java | OkHttp `MockWebServer`                                | `MyClient(server.url("/").toUri())` (Java: `.uri()`)              |
-| TypeScript  | Vitest with `vitest-fetch-mock` (or the `fetch` mocking of the project's test runner) | global `fetch` is replaced        |
+| Language | Tool | How the client is pointed at it |
+| --- | --- | --- |
+| C# | `RichardSzalay.MockHttp` | `new MyClient(new HttpClient(mock) { BaseAddress = ... })`; needs an `HttpClient` constructor on the client |
+| Kotlin/Java | OkHttp `MockWebServer` | `MyClient(server.url("/").toUri())` (Java: `.uri()`) |
+| TypeScript | Vitest with `vitest-fetch-mock` (or the `fetch` mocking of the project's test runner) | global `fetch` is replaced |
 
 The core of a request-level test in each language. Complete test classes with setup and teardown, request body and header checks, and a conflict (`412`) scenario are at https://typedrest.net/tutorials/testing/ and https://typedrest.net/testing/endpoints/.
 

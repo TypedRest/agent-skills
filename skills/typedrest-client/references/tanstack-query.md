@@ -28,7 +28,7 @@ Solid, Vue, Svelte and Angular components run setup once; a module-level client 
 ## Queries
 
 | Helper | `data` |
-|---|---|
+| --- | --- |
 | `readQuery(element)` | `TEntity` |
 | `existsQuery(element)` | `boolean` |
 | `readAllQuery(collection)` | `TEntity[]` |
@@ -46,7 +46,7 @@ Override options by spreading: `useQuery({ ...readQuery(contact), staleTime: 60_
 ## Mutations
 
 | Helper | `mutate(...)` | Default invalidation |
-|---|---|---|
+| --- | --- | --- |
 | `setMutation(element, { basedOn? })` | `TEntity` | `lineage` |
 | `mergeMutation(element)` | `Partial<TEntity>` | `lineage` |
 | `updateMutation(element, { maxRetries? })` | `(entity) => void` | `lineage` |

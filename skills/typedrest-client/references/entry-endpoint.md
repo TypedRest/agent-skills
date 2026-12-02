@@ -4,11 +4,11 @@ Every endpoint sends its requests through the HTTP client of the entry endpoint 
 
 Entry endpoint constructors:
 
-| Language   | Signatures                                                                                                           |
-| ---------- | -------------------------------------------------------------------------------------------------------------------- |
-| C#         | `EntryEndpoint(Uri uri, NetworkCredential? credentials, serializer, errorHandler, linkExtractor)` and `EntryEndpoint(HttpClient httpClient, Uri? uri, serializer, errorHandler, linkExtractor)`; everything after the first parameter is optional |
+| Language | Signatures |
+| --- | --- |
+| C# | `EntryEndpoint(Uri uri, NetworkCredential? credentials, serializer, errorHandler, linkExtractor)` and `EntryEndpoint(HttpClient httpClient, Uri? uri, serializer, errorHandler, linkExtractor)`; everything after the first parameter is optional |
 | Kotlin/Java | `EntryEndpoint(uri, credentials, serializer, errorHandler, linkExtractor)` and `EntryEndpoint(uri, httpClient: OkHttpClient, serializer, errorHandler, linkExtractor)`; optional from the second parameter on (Kotlin default arguments, `@JvmOverloads` for Java) |
-| TypeScript | `EntryEndpoint(uri: URL \| string, serializer?, errorHandler?, linkExtractor?, httpClient?)`                         |
+| TypeScript | `EntryEndpoint(uri: URL \| string, serializer?, errorHandler?, linkExtractor?, httpClient?)` |
 
 With a **generated** client, this configuration goes into custom code around the generated entry endpoint (extra or replaced constructors in C#, a subclass elsewhere); see [extending-generated-code.md](extending-generated-code.md). Keep the serializer the DTOs were generated for.
 
@@ -24,12 +24,12 @@ Examples: https://typedrest.net/endpoints/entry/#http-client
 
 ## Authentication
 
-| Scheme                          | C#                                                             | Kotlin / Java                                              | TypeScript                                              |
-| ------------------------------- | -------------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------- |
-| HTTP Basic                      | `new EntryEndpoint(uri, new NetworkCredential(user, password))` | `EntryEndpoint(uri, HttpCredentials(user, password))`      | default `Authorization: Basic ...` header               |
-| Basic via URI                   | `https://user:password@host/` is picked up                      | same                                                       | not supported; set the header                           |
-| API key / static bearer token   | `HttpClient.DefaultRequestHeaders`                              | OkHttp interceptor                                         | `httpClient.defaultHeaders`                             |
-| OAuth 2.0 client credentials    | `TypedRest.OAuth` package: `OAuthHandler` + `OAuthOptions`      | no built-in support: OkHttp interceptor that caches and refreshes the token | no built-in support: class derived from `FetchHttpClient` passed as fifth constructor argument |
+| Scheme | C# | Kotlin / Java | TypeScript |
+| --- | --- | --- | --- |
+| HTTP Basic | `new EntryEndpoint(uri, new NetworkCredential(user, password))` | `EntryEndpoint(uri, HttpCredentials(user, password))` | default `Authorization: Basic ...` header |
+| Basic via URI | `https://user:password@host/` is picked up | same | not supported; set the header |
+| API key / static bearer token | `HttpClient.DefaultRequestHeaders` | OkHttp interceptor | `httpClient.defaultHeaders` |
+| OAuth 2.0 client credentials | `TypedRest.OAuth` package: `OAuthHandler` + `OAuthOptions` | no built-in support: OkHttp interceptor that caches and refreshes the token | no built-in support: class derived from `FetchHttpClient` passed as fifth constructor argument |
 
 In C#, wrap an `HttpClient` around an `OAuthHandler` and pass it to the client's `HttpClient` constructor. The handler discovers the token endpoint via OpenID Connect discovery, reuses the token until shortly before expiry and retries once on `401`.
 
@@ -47,17 +47,17 @@ Registration, `.AddBasicAuth()`, `.AddOAuthHandler()` and lifetime rules are the
 
 Non-success responses are mapped to exceptions by the entry endpoint's error handler. If the response body is JSON with a `message` or `details` field, that text becomes the exception message.
 
-| HTTP status               | .NET                          | Java/Kotlin               | TypeScript                 |
-| ------------------------- | ----------------------------- | ------------------------- | -------------------------- |
-| 400 Bad Request           | `InvalidDataException`        | `BadRequestException`     | `BadRequestError`          |
-| 401 Unauthorized          | `AuthenticationException`     | `AuthenticationException` | `AuthenticationError`      |
-| 403 Forbidden             | `UnauthorizedAccessException` | `AuthorizationException`  | `AuthorizationError`       |
-| 404 Not Found, 410 Gone   | `KeyNotFoundException`        | `NotFoundException`       | `NotFoundError`            |
-| 408 Request Timeout       | `TimeoutException`            | `TimeoutException`        | `TimeoutError`             |
-| 409 Conflict              | `InvalidOperationException`   | `ConflictException`       | `ConflictError`            |
-| 412 Precondition Failed   | `InvalidOperationException`   | `ConcurrencyException`    | `ConcurrencyError`         |
-| 416 Range Not Satisfiable | `InvalidOperationException`   | `ConflictException`       | `RangeNotSatisfiableError` |
-| other                     | `HttpRequestException`        | `HttpException`           | `HttpError`                |
+| HTTP status | .NET | Java/Kotlin | TypeScript |
+| --- | --- | --- | --- |
+| 400 Bad Request | `InvalidDataException` | `BadRequestException` | `BadRequestError` |
+| 401 Unauthorized | `AuthenticationException` | `AuthenticationException` | `AuthenticationError` |
+| 403 Forbidden | `UnauthorizedAccessException` | `AuthorizationException` | `AuthorizationError` |
+| 404 Not Found, 410 Gone | `KeyNotFoundException` | `NotFoundException` | `NotFoundError` |
+| 408 Request Timeout | `TimeoutException` | `TimeoutException` | `TimeoutError` |
+| 409 Conflict | `InvalidOperationException` | `ConflictException` | `ConflictError` |
+| 412 Precondition Failed | `InvalidOperationException` | `ConcurrencyException` | `ConcurrencyError` |
+| 416 Range Not Satisfiable | `InvalidOperationException` | `ConflictException` | `RangeNotSatisfiableError` |
+| other | `HttpRequestException` | `HttpException` | `HttpError` |
 
 Document the exceptions a consumer should expect in the client library's README or doc comments; they are part of its contract.
 

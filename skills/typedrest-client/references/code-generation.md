@@ -35,18 +35,18 @@ Run it as `dotnet typedrest-codegen ...` (after `dotnet tool restore` on a fresh
 
 Paths are arranged into a tree, with placeholders such as `/contacts/{id}` collapsed into a wildcard node. Each node is matched against these patterns; the first match wins:
 
-| Pattern    | Matches a path with                                                                 | Endpoint   |
-| ---------- | ----------------------------------------------------------------------------------- | ---------- |
+| Pattern | Matches a path with | Endpoint |
+| --- | --- | --- |
 | Collection | `GET` returning an array of `T`, and a child wildcard path with `GET` returning `T` | Collection |
-| Indexer    | a child wildcard path, but no matching array response                               | Indexer    |
-| Element    | `GET` with a JSON response body                                                     | Element    |
-| Function   | `POST` with both a JSON request and a JSON response body                            | Function   |
-| Consumer   | `POST` with a JSON request body                                                     | Consumer   |
-| Producer   | `POST` with a JSON response body                                                    | Producer   |
-| Action     | `POST` with neither                                                                 | Action     |
-| Blob       | `GET` with a non-JSON response body                                                 | Blob       |
-| Upload     | `POST` with a non-JSON request body                                                 | Upload     |
-| Default    | none of the above, but child paths that matched                                     | plain endpoint holding the children |
+| Indexer | a child wildcard path, but no matching array response | Indexer |
+| Element | `GET` with a JSON response body | Element |
+| Function | `POST` with both a JSON request and a JSON response body | Function |
+| Consumer | `POST` with a JSON request body | Consumer |
+| Producer | `POST` with a JSON response body | Producer |
+| Action | `POST` with neither | Action |
+| Blob | `GET` with a non-JSON response body | Blob |
+| Upload | `POST` with a non-JSON request body | Upload |
+| Default | none of the above, but child paths that matched | plain endpoint holding the children |
 
 Write the inferred structure into the spec as an `x-typedrest` extension:
 
@@ -101,22 +101,22 @@ x-typedrest:
 
 Every endpoint takes `kind`, `uri`, `description` and `children`. Additional properties per kind:
 
-| `kind`                 | Additional properties               |
-| ---------------------- | ----------------------------------- |
-| *(omitted)*            | plain endpoint that only holds children |
-| `element`              | `schema`                            |
-| `collection`           | `schema`, `element`                 |
-| `indexer`              | `element`                           |
-| `action`               |                                     |
-| `consumer`             | `schema`                            |
-| `producer`             | `schema`                            |
-| `function`             | `request-schema`, `response-schema` |
-| `blob`                 |                                     |
-| `upload`               | `form-field`                        |
-| `polling`              | `schema`                            |
-| `streaming`            | `schema`                            |
-| `sse`                  | `schema`, `event-type`              |
-| `streaming-collection` | `schema`, `element`                 |
+| `kind` | Additional properties |
+| --- | --- |
+| *(omitted)* | plain endpoint that only holds children |
+| `element` | `schema` |
+| `collection` | `schema`, `element` |
+| `indexer` | `element` |
+| `action` |  |
+| `consumer` | `schema` |
+| `producer` | `schema` |
+| `function` | `request-schema`, `response-schema` |
+| `blob` |  |
+| `upload` | `form-field` |
+| `polling` | `schema` |
+| `streaming` | `schema` |
+| `sse` | `schema`, `event-type` |
+| `streaming-collection` | `schema`, `element` |
 
 The reactive kinds (`polling`, `streaming`, `sse`, `streaming-collection`) are never inferred; annotating is the only way to get them.
 
@@ -248,15 +248,15 @@ Remind the user of the `x-typedrest` rule from step 3 wherever the regeneration 
 
 ## Troubleshooting
 
-| Symptom                                               | Likely cause                                                                                      |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| DTO types not found                                   | CLI run without `--generate-dtos`, or source generator with `GenerateDtos="false"`.               |
-| `@Serializable` unresolved (Kotlin)                   | Missing serialization Gradle plugin or explicit `kotlinx-serialization-json` dependency.          |
-| `@Nullable` unresolved (Java)                         | Missing `org.jspecify:jspecify`.                                                                  |
-| Reactive endpoint types not found                     | Missing `TypedRest.Reactive` / `typedrest-reactive`.                                              |
-| Properties arrive empty or under the wrong JSON names | Serializer mismatch between DTO annotations and the entry endpoint.                               |
-| New path in the spec does not show up in the client   | The spec has `x-typedrest`; add the path there.                                                   |
-| A path is missing although there is no `x-typedrest`  | No pattern matched its operations. Annotate it, or add it as custom code.                         |
-| Duplicate type errors with several specs (C#)         | `TypedRestOpenApi` items share a `Namespace` or `ServiceName`.                                    |
-| No client types in a C# build                         | Spec not included as `TypedRestOpenApi`, a `TRCG` diagnostic in the build output, or SDK too old. |
-| Unresolved `$ref`                                     | Multi-file spec; bundle it into one document.                                                     |
+| Symptom | Likely cause |
+| --- | --- |
+| DTO types not found | CLI run without `--generate-dtos`, or source generator with `GenerateDtos="false"`. |
+| `@Serializable` unresolved (Kotlin) | Missing serialization Gradle plugin or explicit `kotlinx-serialization-json` dependency. |
+| `@Nullable` unresolved (Java) | Missing `org.jspecify:jspecify`. |
+| Reactive endpoint types not found | Missing `TypedRest.Reactive` / `typedrest-reactive`. |
+| Properties arrive empty or under the wrong JSON names | Serializer mismatch between DTO annotations and the entry endpoint. |
+| New path in the spec does not show up in the client | The spec has `x-typedrest`; add the path there. |
+| A path is missing although there is no `x-typedrest` | No pattern matched its operations. Annotate it, or add it as custom code. |
+| Duplicate type errors with several specs (C#) | `TypedRestOpenApi` items share a `Namespace` or `ServiceName`. |
+| No client types in a C# build | Spec not included as `TypedRestOpenApi`, a `TRCG` diagnostic in the build output, or SDK too old. |
+| Unresolved `$ref` | Multi-file spec; bundle it into one document. |

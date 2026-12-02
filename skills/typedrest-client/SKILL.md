@@ -9,11 +9,11 @@ TypedRest (https://typedrest.net/) models a REST API as a tree of endpoint objec
 
 There are three ports with the same concepts and different idioms:
 
-| Language      | Package                                   | API docs                          |
-| ------------- | ----------------------------------------- | --------------------------------- |
-| C#            | NuGet `TypedRest`                         | https://dotnet.typedrest.net/     |
-| Java / Kotlin | Maven `net.typedrest:typedrest`           | https://java.typedrest.net/       |
-| TypeScript    | npm `typedrest`                           | https://typescript.typedrest.net/ |
+| Language | Package | API docs |
+| --- | --- | --- |
+| C# | NuGet `TypedRest` | https://dotnet.typedrest.net/ |
+| Java / Kotlin | Maven `net.typedrest:typedrest` | https://java.typedrest.net/ |
+| TypeScript | npm `typedrest` | https://typescript.typedrest.net/ |
 
 ## Workflow
 
@@ -28,12 +28,12 @@ Find out from the project before asking the user:
 
 ### 2. Pick the path
 
-| Situation                              | Path                                                                                   |
-| -------------------------------------- | -------------------------------------------------------------------------------------- |
-| Spec available, C#                     | **Roslyn source generator** (`TypedRest.SourceGenerator`).                             |
-| Spec available, Java/Kotlin/TypeScript | **CLI** (`typedrest-codegen`), with regeneration wired into the build.                 |
-| Spec available, C#, but the user wants the generated code checked in | CLI, as a fallback.                                      |
-| No spec                                | **Hand-written client**; see [endpoints.md](references/endpoints.md).                  |
+| Situation | Path |
+| --- | --- |
+| Spec available, C# | **Roslyn source generator** (`TypedRest.SourceGenerator`). |
+| Spec available, Java/Kotlin/TypeScript | **CLI** (`typedrest-codegen`), with regeneration wired into the build. |
+| Spec available, C#, but the user wants the generated code checked in | CLI, as a fallback. |
+| No spec | **Hand-written client**; see [endpoints.md](references/endpoints.md). |
 
 When a spec is available, lean towards code generation even if the user only asked for "a client". Say that you are doing so and why (the client stays in sync with the spec). Hand-write instead only if the user declines.
 
@@ -77,15 +77,15 @@ Add tests for the custom code and one request-level test per hand-written child 
 
 ## Reference files
 
-| File                                                                    | Read it when                                                             |
-| ----------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| [code-generation.md](references/code-generation.md)                     | A spec is available: inference, `x-typedrest`, source generator, CLI, build wiring. |
-| [extending-generated-code.md](references/extending-generated-code.md)   | Adding custom code on top of a generated client.                         |
-| [endpoints.md](references/endpoints.md)                                 | Hand-writing endpoints, or choosing an endpoint type, in any language.   |
-| [entry-endpoint.md](references/entry-endpoint.md)                       | Authentication, headers, timeouts, error handling, dependency injection. |
-| [testing.md](references/testing.md)                                     | Writing tests for the client or for code that uses it.                   |
-| [scaffolding.md](references/scaffolding.md)                             | No project exists yet for the client library.                            |
-| [tanstack-query.md](references/tanstack-query.md)                       | A TypeScript UI app (React, Solid, Vue, Svelte, Angular) uses the client, especially with TanStack Query, or needs edit forms. |
+| File | Read it when |
+| --- | --- |
+| [code-generation.md](references/code-generation.md) | A spec is available: inference, `x-typedrest`, source generator, CLI, build wiring. |
+| [extending-generated-code.md](references/extending-generated-code.md) | Adding custom code on top of a generated client. |
+| [endpoints.md](references/endpoints.md) | Hand-writing endpoints, or choosing an endpoint type, in any language. |
+| [entry-endpoint.md](references/entry-endpoint.md) | Authentication, headers, timeouts, error handling, dependency injection. |
+| [testing.md](references/testing.md) | Writing tests for the client or for code that uses it. |
+| [scaffolding.md](references/scaffolding.md) | No project exists yet for the client library. |
+| [tanstack-query.md](references/tanstack-query.md) | A TypeScript UI app (React, Solid, Vue, Svelte, Angular) uses the client, especially with TanStack Query, or needs edit forms. |
 
 Online documentation for details that are not covered here:
 

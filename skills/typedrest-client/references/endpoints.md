@@ -6,22 +6,22 @@ Use this when there is no OpenAPI document, or when adding endpoints by hand to 
 
 Map each resource of the API to the closest type. Derive from a type and add methods when a resource does a little more than the type offers.
 
-| Resource behaves like                                              | Endpoint type        | Main operations                                         |
-| ------------------------------------------------------------------ | -------------------- | ------------------------------------------------------- |
-| The API root                                                       | Entry                | holds configuration and the top-level children          |
-| A single resource: `GET`, `PUT`, `PATCH`, `DELETE`                 | Element              | read, set, merge, update (read-modify-write), delete, exists |
-| A list with `GET` (all), `POST` (create) and `/{id}` children      | Collection           | read all, read range, create, create all, set all, get by ID |
-| Only `/{id}` children, no listing                                  | Indexer              | get by ID                                               |
-| `POST` without request or response body                            | Action               | invoke                                                  |
-| `POST` with a request body only                                    | Consumer             | invoke(entity)                                          |
-| `POST` with a response body only                                   | Producer             | invoke() returning an entity                            |
-| `POST` with both                                                   | Function             | invoke(entity) returning an entity                      |
-| Binary content: `GET` to download, `PUT` to upload                 | Blob                 | download, upload from                                   |
-| `POST` of binary content (raw body or multipart form field)        | Upload               | upload from                                             |
-| A resource whose state should be watched by polling                | Polling              | element operations plus a stream of states              |
-| A long-lived response delivering entities split by a separator     | Streaming            | stream of entities                                      |
-| Server-Sent Events                                                 | SSE streaming        | stream of entities, optional event type filter, reconnect |
-| A collection that can also be observed as an append-only stream    | Streaming collection | collection operations plus a stream                     |
+| Resource behaves like | Endpoint type | Main operations |
+| --- | --- | --- |
+| The API root | Entry | holds configuration and the top-level children |
+| A single resource: `GET`, `PUT`, `PATCH`, `DELETE` | Element | read, set, merge, update (read-modify-write), delete, exists |
+| A list with `GET` (all), `POST` (create) and `/{id}` children | Collection | read all, read range, create, create all, set all, get by ID |
+| Only `/{id}` children, no listing | Indexer | get by ID |
+| `POST` without request or response body | Action | invoke |
+| `POST` with a request body only | Consumer | invoke(entity) |
+| `POST` with a response body only | Producer | invoke() returning an entity |
+| `POST` with both | Function | invoke(entity) returning an entity |
+| Binary content: `GET` to download, `PUT` to upload | Blob | download, upload from |
+| `POST` of binary content (raw body or multipart form field) | Upload | upload from |
+| A resource whose state should be watched by polling | Polling | element operations plus a stream of states |
+| A long-lived response delivering entities split by a separator | Streaming | stream of entities |
+| Server-Sent Events | SSE streaming | stream of entities, optional event type filter, reconnect |
+| A collection that can also be observed as an append-only stream | Streaming collection | collection operations plus a stream |
 
 A path segment that has no operations of its own but has children (e.g. `/admin/...`) becomes a small class deriving from the plain endpoint base (`EndpointBase` in C#, `AbstractEndpoint` on the JVM, `Endpoint` in TypeScript) that only exposes child properties. The simpler alternative is to fold the segment into the children's relative URIs (`"./admin/users"`).
 
