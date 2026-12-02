@@ -18,7 +18,7 @@ Design question to settle with the user for a library: should the client class t
 
 - **C#**: pass a configured `HttpClient`, or change the entry endpoint's `HttpClient` property (`client.HttpClient.DefaultRequestHeaders.Add(...)`). When the URI is omitted, the `HttpClient`'s `BaseAddress` is used.
 - **Kotlin/Java**: pass an `OkHttpClient` built with timeouts and an interceptor that sets the headers.
-- **TypeScript**: `client.httpClient.defaultHeaders.set(...)`.
+- **TypeScript**: `client.httpClient.defaultHeaders.set(...)`. To change how requests are sent, derive from `DelegatingHttpClient` (forwards `send` and `defaultHeaders` to an inner client, `FetchHttpClient` by default) and pass it as the fifth constructor argument. Do not wrap `FetchHttpClient` in a hand-written decorator with its own `defaultHeaders`: the `Accept` header the entry endpoint adds would be silently dropped.
 
 Examples: https://typedrest.net/endpoints/entry/#http-client
 
@@ -29,11 +29,11 @@ Examples: https://typedrest.net/endpoints/entry/#http-client
 | HTTP Basic | `new EntryEndpoint(uri, new NetworkCredential(user, password))` | `EntryEndpoint(uri, HttpCredentials(user, password))` | default `Authorization: Basic ...` header |
 | Basic via URI | `https://user:password@host/` is picked up | same | not supported; set the header |
 | API key / static bearer token | `HttpClient.DefaultRequestHeaders` | OkHttp interceptor | `httpClient.defaultHeaders` |
-| OAuth 2.0 client credentials | `TypedRest.OAuth` package: `OAuthHandler` + `OAuthOptions` | no built-in support: OkHttp interceptor that caches and refreshes the token | no built-in support: class derived from `FetchHttpClient` passed as fifth constructor argument |
+| OAuth 2.0 client credentials | `TypedRest.OAuth` package: `OAuthHandler` + `OAuthOptions` | no built-in support: OkHttp interceptor that caches and refreshes the token | no built-in support: class derived from `DelegatingHttpClient` passed as fifth constructor argument |
 
 In C#, wrap an `HttpClient` around an `OAuthHandler` and pass it to the client's `HttpClient` constructor. The handler discovers the token endpoint via OpenID Connect discovery, reuses the token until shortly before expiry and retries once on `401`.
 
-For the JVM interceptor and the TypeScript `FetchHttpClient` subclass, start from the complete examples at https://typedrest.net/tutorials/authentication/ rather than writing them from scratch. A retry after `401` resends the request body, which does not work for bodies that can be read only once (stream uploads); skip the retry for those.
+For the JVM interceptor and the TypeScript `DelegatingHttpClient` subclass, start from the complete examples at https://typedrest.net/tutorials/authentication/ rather than writing them from scratch. A retry after `401` resends the request body, which does not work for bodies that can be read only once (stream uploads); skip the retry for those.
 
 Never hard-code secrets in the client library or in tests against real services; take them as constructor parameters or from configuration.
 
