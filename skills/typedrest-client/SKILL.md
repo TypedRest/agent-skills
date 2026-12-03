@@ -55,6 +55,7 @@ Only after generation works, go through the gaps with the user. Typical ones:
 - Convenience methods that combine or filter calls (`FindByName`, `RenameAsync`).
 - Query parameters, custom headers, non-standard verbs or other operations no endpoint type models.
 - Authentication, default headers, timeouts, custom error mapping on the entry endpoint.
+- Per-call headers (correlation IDs, tenant IDs) and request logging using interceptors.
 - Value equality on DTOs used with polling endpoints.
 
 **Never edit generated files**; they are overwritten. Each language has its own extension mechanism (partial classes in C#, subclassing in Java/TypeScript, subclassing or extension functions in Kotlin). See [extending-generated-code.md](references/extending-generated-code.md), and [entry-endpoint.md](references/entry-endpoint.md) for authentication and error handling.
@@ -82,7 +83,8 @@ Add tests for the custom code and one request-level test per hand-written child 
 | [code-generation.md](references/code-generation.md) | A spec is available: inference, `x-typedrest`, source generator, CLI, build wiring. |
 | [extending-generated-code.md](references/extending-generated-code.md) | Adding custom code on top of a generated client. |
 | [endpoints.md](references/endpoints.md) | Hand-writing endpoints, or choosing an endpoint type, in any language. |
-| [entry-endpoint.md](references/entry-endpoint.md) | Authentication, headers, timeouts, error handling, dependency injection. |
+| [entry-endpoint.md](references/entry-endpoint.md) | Authentication, default headers, timeouts, error handling, dependency injection. |
+| [intercepting-requests.md](references/intercepting-requests.md) | Per-call headers (request context), capturing raw responses, other interceptors on the HTTP client. |
 | [testing.md](references/testing.md) | Writing tests for the client or for code that uses it. |
 | [scaffolding.md](references/scaffolding.md) | No project exists yet for the client library. |
 | [tanstack-query.md](references/tanstack-query.md) | A TypeScript UI app (React, Solid, Vue, Svelte, Angular) uses the client, especially with TanStack Query, or needs edit forms. |
