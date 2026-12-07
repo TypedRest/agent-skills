@@ -113,13 +113,13 @@ public class MyClient extends MyServiceClient {
 
     public List<Contact> findByName(String name) {
         return getContacts().readAll().stream()
-            .filter(x -> name.equals(x.name))
+            .filter(x -> name.equals(x.getName()))
             .toList();
     }
 }
 ```
 
-Generated Java DTOs have public fields and no value equality; for a polled resource, use a hand-written entity class with `equals`/`hashCode` instead.
+Generated Java DTOs have getters and setters but no value equality; for a polled resource, use a hand-written entity class with `equals`/`hashCode` instead.
 
 ## TypeScript: subclassing
 
