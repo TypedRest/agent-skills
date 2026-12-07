@@ -109,7 +109,7 @@ Generate with `-l java -o src/main/java/`.
 ```bash
 npm init -y
 npm install typedrest
-npm install --save-dev typescript
+npm install --save-dev typescript @typedrest/code-generation
 ```
 
 - `tsconfig.json`: `strict: true`, `declaration: true`, an `outDir`, and module settings that match how the consumers load the package and how `typedrest` itself is published (check its `package.json` for `type` and `exports`; the subpath imports such as `typedrest/endpoints/generic` need a `moduleResolution` that understands `exports`).
@@ -117,7 +117,7 @@ npm install --save-dev typescript
 - Export the client (the subclass, if there is custom code) and the DTO types from the package's entry module.
 - Tests: the runner the user prefers, defaulting to Vitest with `vitest-fetch-mock`.
 
-## The .NET tool manifest (all CLI-based projects)
+## The .NET tool manifest
 
 ```bash
 dotnet new tool-manifest
