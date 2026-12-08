@@ -20,24 +20,35 @@ The CLI can be installed as a .NET tool, from npm or as a manually downloaded ex
 
 ## 1. Install the CLI
 
-Install it even for C# source generator projects: step 2 uses it.
+Pick an installation option based on the toolchain the project already has. Decide first whether the repository needs the CLI at all after today:
 
-There are three installation options. All of them provide the same `typedrest-codegen` command. Pick one based on the toolchain the project already has, and prefer the first two in a repository: they pin the version, so CI can restore it.
+- **C# source generator projects** need the CLI only once, for `pattern` in step 2. Do not add it to the repository; run it with `dnx` (or `npx`) instead. Adding it to a tool manifest or `package.json` makes every restore in CI heavier for nothing.
+- **CLI-generated clients** run it again on every regeneration, and possibly in CI. Pin it in the repository: a .NET tool manifest or an npm dev dependency.
+
+Avoid install it globally (`dotnet tool install -g`, `npm install -g`) since that changes the machine state outside the repository.
 
 ### .NET tool
 
-Needs the .NET SDK 10 or later. Use it for C#, and for Java/Kotlin when `dotnet --version` reports 10 or later.
+Needs the .NET SDK 10 or later. Use it for C#. You can also use it for Java/Kotlin when the .NET SDK is installed.
+
+To run it once without installing anything, use `dnx`:
+
+```bash
+dnx typedrest-codegen pattern -f myapi.yml
+```
+
+To pin it in a repository:
 
 ```bash
 dotnet new tool-manifest   # only if .config/dotnet-tools.json does not exist yet
 dotnet tool install typedrest-codegen
 ```
 
-Run it as `dotnet typedrest-codegen ...` (after `dotnet tool restore` on a fresh checkout). For a one-off, use `dotnet tool install -g typedrest-codegen` instead.
+Run it as `dotnet typedrest-codegen ...` (after `dotnet tool restore` on a fresh checkout).
 
 ### npm
 
-Needs Node.js 18 or later, but no .NET. Use it for TypeScript, and for Java/Kotlin without the .NET SDK.
+Needs Node.js 18 or later. Use it for TypeScript. You can also use it for Java/Kotlin when Node.js is installed.
 
 ```bash
 npm install --save-dev @typedrest/code-generation
