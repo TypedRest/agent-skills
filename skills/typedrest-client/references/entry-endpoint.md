@@ -43,6 +43,16 @@ Never hard-code secrets in the client library or in tests against real services;
 
 Registration, `.AddBasicAuth()`, `.AddOAuthHandler()` and lifetime rules are the consumer's side: https://typedrest.net/tutorials/dependency-injection/
 
+`AddTypedRest` registers the client as transient. Never capture it in a singleton: `IHttpClientFactory` can then no longer recycle connections, and DNS changes are missed. When the client has to live as long as the application (for example because singletons use it), register a named client that recycles connections itself:
+
+```csharp
+services.AddHttpClient("MyService", x => x.BaseAddress = uri)
+    .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(2) })
+    .SetHandlerLifetime(Timeout.InfiniteTimeSpan);
+services.AddSingleton<IMyServiceClient>(provider => new MyServiceClient(
+    provider.GetRequiredService<IHttpClientFactory>().CreateClient("MyService")));
+```
+
 ## Error handling
 
 Non-success responses are mapped to exceptions by the entry endpoint's error handler. If the response body is JSON with a `message` or `details` field, that text becomes the exception message.
