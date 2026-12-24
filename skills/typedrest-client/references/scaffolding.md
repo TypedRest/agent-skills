@@ -5,7 +5,7 @@ Use this only when no project exists for the client yet. If the repository alrea
 Before creating anything, settle with the user, in one question round:
 
 - Library name and namespace/package (e.g. `MyCompany.MyService.Client`, `com.mycompany.myservice`).
-- Whether it will be **published** (NuGet, Maven repository, npm registry) or only used inside the repository. Publishing needs package metadata; do not invent license, author or repository URLs, ask for them or leave them out.
+- Whether it will be **published** (NuGet, Maven repository, crates.io, npm registry) or only used inside the repository. Publishing needs package metadata; do not invent license, author or repository URLs, ask for them or leave them out.
 - For the JVM: Gradle or Maven, and Kotlin or Java.
 
 Look up the current version of every dependency in its registry; do not write versions from memory.
@@ -103,6 +103,23 @@ Maven coordinates use the same group and artifact IDs:
 ```
 
 Generate with `-l java -o src/main/java/`.
+
+## Rust
+
+```bash
+cargo new --lib myservice-client
+cargo add typedrest
+cargo add serde --features derive
+cargo add --dev wiremock serde_json
+cargo add --dev tokio --features macros,rt-multi-thread
+```
+
+- TypedRest needs Rust 1.86 or later. Set `rust-version` in `Cargo.toml` accordingly.
+- Add `futures-util` when using reactive endpoints, and the `typedrest` features `xml`, `bson`, `multipart` or `middleware` only when used. The library itself does not need `tokio` as a direct dependency; its consumers provide the runtime.
+- To choose a TLS backend, disable `typedrest`'s default features, re-enable `json` and `reactive` as needed, and enable the backend's feature on `reqwest`.
+- Re-export the client, its endpoint types and the DTOs from `lib.rs`. Types from `typedrest` are part of the public API, so a new incompatible version of `typedrest` is a breaking change for the library too.
+- Generate with `-l rust -o src/my_service/`. Put the command in a script or a `cargo xtask`; see [code-generation.md](code-generation.md#6-keep-client-and-spec-in-sync).
+- For a published crate add `description`, `license`, `repository` and `readme`.
 
 ## TypeScript
 

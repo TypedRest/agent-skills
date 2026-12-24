@@ -121,6 +121,29 @@ public class MyClient extends MyServiceClient {
 
 Generated Java DTOs have getters and setters but no value equality; for a polled resource, use a hand-written entity class with `equals`/`hashCode` instead.
 
+## Rust: impl blocks
+
+Add an `impl` block for any generated type, endpoint or DTO, in a file outside the generated module but in the same crate:
+
+```rust
+impl ContactElementEndpoint {
+    /// Changes the name of the contact, retrying if someone else modified it in the meantime.
+    pub async fn rename(&self, name: &str) -> typedrest::Result<Option<Contact>> {
+        self.update(|contact| contact.name = name.into()).await
+    }
+}
+```
+
+This works at any depth of the tree, so methods can go exactly where they belong, including new child endpoints the spec does not describe.
+
+The entry endpoint implements `From<EntryEndpoint>`. Use the builder for anything beyond a base URI (authentication, HTTP client, error handler, additional serializers):
+
+```rust
+let client: MyServiceClient = EntryEndpoint::builder(uri).basic_auth("user", "password").build()?.into();
+```
+
+To offer this as `MyServiceClient::new()` with different parameters, generate with `--generate-entry-constructor false` and write that function in an `impl` block.
+
 ## TypeScript: subclassing
 
 ```typescript
@@ -143,6 +166,6 @@ The generated code creates child endpoints as the generated types. A subclass of
 
 ## Requests no endpoint type models
 
-For query parameters, unusual verbs or custom headers on a single call, derive from the closest endpoint type and build the request with the protected members of the endpoint base class (its `HttpClient`, `Uri`, serializer and error handling helpers). Their names differ per port; look them up in the API docs for the language or in the base class of an endpoint in the installed package, and model the code on how the built-in endpoints (e.g. the element endpoint's read) are implemented.
+For query parameters, unusual verbs or custom headers on a single call, derive from the closest endpoint type and build the request with the protected members of the endpoint base class (its `HttpClient`, `Uri`, serializer and error handling helpers). In Rust, build a `reqwest::Request` and pass it to `send()`, which every endpoint inherits from `EndpointCore`; it handles links and errors in the response. The names differ per port; look them up in the API docs for the language or in the base class of an endpoint in the installed package, and model the code on how the built-in endpoints (e.g. the element endpoint's read) are implemented.
 
 Often a query parameter is better expressed as a child URI: an endpoint for `"./contacts?name=Smith"` is still a readable collection. URI templates and links from response headers or HAL bodies are covered at https://typedrest.net/link-handling/.

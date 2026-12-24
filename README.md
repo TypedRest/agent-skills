@@ -6,7 +6,7 @@ Agent skills that teach AI coding agents how to work with [TypedRest](https://ty
 
 ### `typedrest-client`
 
-Builds REST API client libraries with TypedRest in C#, Java, Kotlin or TypeScript.
+Builds REST API client libraries with TypedRest in C#, Java, Kotlin, Rust or TypeScript.
 
 - With an OpenAPI/Swagger document: sets up code generation (the Roslyn source generator for C#, the `typedrest-codegen` CLI for the other languages), checks and corrects what the generator infers, and wires regeneration into the build.
 - Then adds hand-written code for what the generator does not cover: convenience methods, authentication, error handling, dependency injection.

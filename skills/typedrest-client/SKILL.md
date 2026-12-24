@@ -1,19 +1,20 @@
 ---
 name: typedrest-client
-description: Build a REST API client library with TypedRest in C#, Java, Kotlin or TypeScript. Use when the user wants to create, generate, extend or test a client for a REST/HTTP API with TypedRest, mentions TypedRest endpoints (EntryEndpoint, CollectionEndpoint, ElementEndpoint, ...), typedrest-codegen or TypedRest.SourceGenerator, or wants a typed client from an OpenAPI/Swagger document.
+description: Build a REST API client library with TypedRest in C#, Java, Kotlin, Rust or TypeScript. Use when the user wants to create, generate, extend or test a client for a REST/HTTP API with TypedRest, mentions TypedRest endpoints (EntryEndpoint, CollectionEndpoint, ElementEndpoint, ...), typedrest-codegen or TypedRest.SourceGenerator, or wants a typed client from an OpenAPI/Swagger document.
 ---
 
 # Building client libraries with TypedRest
 
 TypedRest (https://typedrest.net/) models a REST API as a tree of endpoint objects that mirrors the API's URL structure. You declare which pattern each resource follows (collection, element, action, blob, stream, ...) and inherit the behavior: `client.Contacts["1337"].Note.SetAsync(note)` instead of hand-built URLs and verbs.
 
-There are three ports with the same concepts and different idioms:
+There are four ports with the same concepts and different idioms:
 
 | Language | Package | API docs |
 | --- | --- | --- |
 | C# | NuGet `TypedRest` | https://dotnet.typedrest.net/ |
 | Java / Kotlin | Maven `net.typedrest:typedrest` | https://java.typedrest.net/ |
 | TypeScript | npm `typedrest` | https://typescript.typedrest.net/ |
+| Rust | crates.io `typedrest` | https://docs.rs/typedrest |
 
 ## Workflow
 
@@ -21,7 +22,7 @@ There are three ports with the same concepts and different idioms:
 
 Find out from the project before asking the user:
 
-- **Language**: C#, Java, Kotlin or TypeScript. Take it from the existing project.
+- **Language**: C#, Java, Kotlin, Rust or TypeScript. Take it from the existing project.
 - **Is there an OpenAPI/Swagger document?** Search the project for `*.yml`, `*.yaml` and `*.json` files containing `openapi:` or `swagger:`, and check whether the user mentioned one. Do not go hunting for a spec elsewhere and do not write one yourself; if none is at hand, go straight to a hand-written client.
 - **Is there a project to put the client in?** If not, see [scaffolding.md](references/scaffolding.md).
 - **Service name** (the entry endpoint becomes `<ServiceName>Client`) and **namespace/package**. Derive them from the spec title and the project; ask only if the result is not obvious.
@@ -31,7 +32,7 @@ Find out from the project before asking the user:
 | Situation | Path |
 | --- | --- |
 | Spec available, C# | **Roslyn source generator** (`TypedRest.SourceGenerator`). |
-| Spec available, Java/Kotlin/TypeScript | **CLI** (`typedrest-codegen`), with regeneration wired into the build. |
+| Spec available, Java/Kotlin/Rust/TypeScript | **CLI** (`typedrest-codegen`), with regeneration wired into the build. |
 | Spec available, C#, but the user wants the generated code checked in | CLI, as a fallback. |
 | No spec | **Hand-written client**; see [endpoints.md](references/endpoints.md). |
 
@@ -56,9 +57,9 @@ Only after generation works, go through the gaps with the user. Typical ones:
 - Query parameters, custom headers, non-standard verbs or other operations no endpoint type models.
 - Authentication, default headers, timeouts, custom error mapping on the entry endpoint.
 - Per-call headers (correlation IDs, tenant IDs) and request logging using interceptors.
-- Value equality on DTOs used with polling endpoints.
+- Value equality on DTOs used with polling endpoints (C#, Java).
 
-**Never edit generated files**; they are overwritten. Each language has its own extension mechanism (partial classes in C#, subclassing in Java/TypeScript, subclassing or extension functions in Kotlin). See [extending-generated-code.md](references/extending-generated-code.md), and [entry-endpoint.md](references/entry-endpoint.md) for authentication and error handling.
+**Never edit generated files**; they are overwritten. Each language has its own extension mechanism (partial classes in C#, subclassing in Java/TypeScript, subclassing or extension functions in Kotlin, `impl` blocks in Rust). See [extending-generated-code.md](references/extending-generated-code.md), and [entry-endpoint.md](references/entry-endpoint.md) for authentication and error handling.
 
 Prefer fixing structural problems in `x-typedrest` (wrong endpoint kind, wrong schema, missing child) over papering over them in custom code.
 
@@ -69,11 +70,11 @@ Add tests for the custom code and one request-level test per hand-written child 
 ## Rules that hold everywhere
 
 - **Prefix relative URIs with `./`**, e.g. `"./contacts"`. Without it, URI resolution replaces the parent's last path segment when the parent has no trailing slash.
-- **Endpoints are cheap.** Expose children as properties/getters that create a new endpoint object on each access. Building endpoints sends no request. The ETag for optimistic concurrency lives in the endpoint object, though: keep the object across a read-modify-write.
-- **Everything is configured on the entry endpoint**: HTTP client, serializer, error handler, link handling. Children inherit through the `referrer` constructor parameter, so always pass `this`.
+- **Endpoints are cheap.** Expose children as properties/getters (methods in Rust) that create a new endpoint object on each access. Building endpoints sends no request. The ETag for optimistic concurrency lives in the endpoint object, though: keep the object across a read-modify-write.
+- **Everything is configured on the entry endpoint**: HTTP client, serializer, error handler, link handling. Children inherit through the `referrer` constructor parameter, so always pass `this` (`self` in Rust).
 - **Serializer and DTO annotations must match.** A DTO annotated for one serializer silently falls back to member names under another, changing the wire format without an error. The generated entry constructor takes care of this; a hand-written constructor must pass the same serializer.
-- **Creating an element returns an endpoint, not the entity**, and it is nullable: TypedRest takes the URI from the `Location` header or the ID in the response body, and returns null/undefined if the server sends neither.
-- **Look up current package versions** (NuGet, Maven Central, npm) instead of guessing them.
+- **Creating an element returns an endpoint, not the entity**, and it is nullable: TypedRest takes the URI from the `Location` header or the ID in the response body, and returns null/undefined/`None` if the server sends neither.
+- **Look up current package versions** (NuGet, Maven Central, crates.io, npm) instead of guessing them.
 - **Verify names against the installed library** when something does not compile. The reference files here are condensed; the API docs linked above and the package sources are authoritative.
 
 ## Reference files

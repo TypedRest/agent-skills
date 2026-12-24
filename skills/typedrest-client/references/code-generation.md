@@ -13,7 +13,7 @@ The CLI can be installed as a .NET tool, from npm or as a manually downloaded ex
 2. [Inspect the inference](#2-inspect-the-inference)
 3. [Fix the inference with x-typedrest](#3-fix-the-inference-with-x-typedrest)
 4. [Generate: C# source generator](#4a-c-source-generator-preferred-for-c)
-5. [Generate: CLI](#4b-cli-java-kotlin-typescript-c-fallback)
+5. [Generate: CLI](#4b-cli-java-kotlin-rust-typescript-c-fallback)
 6. [Build and show usage](#5-build-and-show-usage)
 7. [Keep client and spec in sync](#6-keep-client-and-spec-in-sync)
 8. [Troubleshooting](#troubleshooting)
@@ -29,7 +29,7 @@ Avoid install it globally (`dotnet tool install -g`, `npm install -g`) since tha
 
 ### .NET tool
 
-Needs the .NET SDK 10 or later. Use it for C#. You can also use it for Java/Kotlin when the .NET SDK is installed.
+Needs the .NET SDK 10 or later. Use it for C#. You can also use it for Java/Kotlin/Rust when the .NET SDK is installed.
 
 To run it once without installing anything, use `dnx`:
 
@@ -48,7 +48,7 @@ Run it as `dotnet typedrest-codegen ...` (after `dotnet tool restore` on a fresh
 
 ### npm
 
-Needs Node.js 18 or later. Use it for TypeScript. You can also use it for Java/Kotlin when Node.js is installed.
+Needs Node.js 18 or later. Use it for TypeScript. You can also use it for Java/Kotlin/Rust when Node.js is installed.
 
 ```bash
 npm install --save-dev @typedrest/code-generation
@@ -183,7 +183,7 @@ Notes:
 - In a library that is packed as a NuGet package, the source generator is a build-time dependency only. Mark its `PackageReference` with `PrivateAssets="all"` so that consumers of the library do not get the generator themselves.
 - The generator runs inside the compiler and therefore depends on the Roslyn version of the installed .NET SDK. If the build warns that the generator could not be loaded, or no client types appear, check the current requirement under "Limitations" at https://typedrest.net/code-generation/source-generator/ and either update the SDK or fall back to the CLI.
 
-## 4b. CLI (Java, Kotlin, TypeScript; C# fallback)
+## 4b. CLI (Java, Kotlin, Rust, TypeScript; C# fallback)
 
 `--file`/`-f`, `--output`/`-o` and `--service-name`/`-s` are required. Always pass `--generate-dtos` unless the project already has the DTO types: generated endpoints reference them by name.
 
@@ -208,6 +208,18 @@ typedrest-codegen generate -l java -f myapi.yml -o src/main/java/ -s MyService -
 - Same layout as Kotlin.
 - Dependencies: `net.typedrest:typedrest`, `net.typedrest:typedrest-serializers-jackson`, `org.jspecify:jspecify` (optional properties carry `@Nullable`); `net.typedrest:typedrest-reactive` for polling/streaming kinds.
 - Serializers: `jackson` (default) or `moshi`. `kotlinx` is rejected for Java.
+
+### Rust
+
+```bash
+typedrest-codegen generate -l rust -f myapi.yml -o src/my_service/ -s MyService --generate-dtos
+```
+
+- The output directory is a module: one file per type plus a `mod.rs` in each directory re-exporting them. Declare it with `mod my_service;` (add `#[rustfmt::skip]` if the project uses `cargo fmt`). `--namespace` and `--dto-namespace` are modules relative to `--output` (defaults: the output directory itself and `dtos`).
+- Without `--generate-dtos`, `--dto-namespace` is the path of an existing module providing the DTOs, e.g. `crate::model`.
+- Dependencies: `typedrest`; `serde` with the `derive` feature; `chrono` and `uuid` with the `serde` feature for date and UUID properties; `serde_json` for untyped schemas. Upload endpoints with a form field need the `multipart` feature of `typedrest`. Reactive endpoints are enabled by default.
+- `--serializer` and `--generate-interfaces` have no effect.
+- Children are methods, and looking up elements can fail: `client.contacts().get("1337")?.note().read().await?`.
 
 ### TypeScript
 
@@ -237,13 +249,13 @@ Full option reference: https://github.com/TypedRest/CodeGeneration/blob/master/s
 
 ## 5. Build and show usage
 
-Build the project (`dotnet build`, `./gradlew build` or `mvn compile`, `npx tsc --noEmit`). Fix dependency and configuration problems until it compiles; do not start on custom code before that.
+Build the project (`dotnet build`, `./gradlew build` or `mvn compile`, `npx tsc --noEmit`, `cargo check`). Fix dependency and configuration problems until it compiles; do not start on custom code before that.
 
 Then show the user what they got. Naming rules, to predict and explain the generated names:
 
 - Entry endpoint: `<ServiceName>Client`.
 - `/contacts` becomes a `ContactCollectionEndpoint` exposed as `Contacts` / `contacts`; its element type is `ContactElementEndpoint`.
-- Path segments in `kebab-case`, `snake_case` or `camelCase` become `PascalCase` in C# and `camelCase` elsewhere.
+- Path segments in `kebab-case`, `snake_case` or `camelCase` become `PascalCase` in C#, `snake_case` in Rust and `camelCase` elsewhere.
 - DTOs are named after the schemas in `components`.
 - Name clashes are resolved by prefixing the parent's name.
 
@@ -259,6 +271,7 @@ Put the exact `generate` invocation in the project's own build tooling rather th
 - **Gradle**: an `Exec` task (e.g. `generateClient`) that runs `dotnet typedrest-codegen generate ...` (or `npx @typedrest/code-generation@<version> generate ...`). If the generated code is not checked in, make `compileKotlin`/`compileJava` depend on it and add the output directory to the source set; if it is checked in, keep the task manual.
 - **Maven**: `exec-maven-plugin` bound to `generate-sources`, or a script next to the POM.
 - **npm**: a `"generate"` script in `package.json` that calls `typedrest-codegen generate ...` from the dev dependency; call it from `"prebuild"` if the generated code is not checked in.
+- **Cargo**: a script or a `cargo xtask`. Do not generate into `src/` from `build.rs`: build scripts must only write to `OUT_DIR`, and consumers of a published crate would need the CLI too.
 - **C# with the CLI**: a script, or an MSBuild `Exec` target that runs before `CoreCompile`.
 
 Ask the user whether generated code should be checked in, if the project does not already show a convention. Checked in means reviewable diffs and no CLI needed to build. Not checked in means no drift is possible, but every build machine needs the CLI and its runtime (.NET SDK or Node.js). For TypeScript that runtime is already there.
@@ -282,6 +295,8 @@ Remind the user of the `x-typedrest` rule from step 3 wherever the regeneration 
 | DTO types not found | CLI run without `--generate-dtos`, or source generator with `GenerateDtos="false"`. |
 | `@Serializable` unresolved (Kotlin) | Missing serialization Gradle plugin or explicit `kotlinx-serialization-json` dependency. |
 | `@Nullable` unresolved (Java) | Missing `org.jspecify:jspecify`. |
+| Unresolved crate `chrono`, `uuid` or `serde_json` (Rust) | Missing dependency for the property types used by the DTOs. |
+| `with_form_field` not found (Rust) | Missing `multipart` feature of `typedrest`. |
 | Reactive endpoint types not found | Missing `TypedRest.Reactive` / `typedrest-reactive`. |
 | Properties arrive empty or under the wrong JSON names | Serializer mismatch between DTO annotations and the entry endpoint. |
 | New path in the spec does not show up in the client | The spec has `x-typedrest`; add the path there. |
