@@ -57,7 +57,7 @@ services.AddSingleton<IMyServiceClient>(provider => new MyServiceClient(
 
 ## Error handling
 
-Non-success responses are mapped to exceptions by the entry endpoint's error handler. If the response body is JSON with a `message` or `details` field, that text becomes the exception message.
+Non-success responses are mapped to exceptions by the entry endpoint's error handler. If the response body is JSON with a `message`, `detail` (RFC 9457 problem details) or `details` field, that text becomes the exception message.
 
 | HTTP status | .NET | Java/Kotlin | TypeScript |
 | --- | --- | --- | --- |
