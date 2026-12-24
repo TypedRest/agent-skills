@@ -26,10 +26,12 @@ Examples: https://typedrest.net/endpoints/entry/#http-client
 
 | Scheme | C# | Kotlin / Java | TypeScript |
 | --- | --- | --- | --- |
-| HTTP Basic | `new EntryEndpoint(uri, new NetworkCredential(user, password))` | `EntryEndpoint(uri, HttpCredentials(user, password))` | default `Authorization: Basic ...` header |
+| HTTP Basic (only sent to the host of `uri`) | `new EntryEndpoint(uri, new NetworkCredential(user, password))` | `EntryEndpoint(uri, HttpCredentials(user, password))` | default `Authorization: Basic ...` header |
 | Basic via URI | `https://user:password@host/` is picked up | same | not supported; set the header |
 | API key / static bearer token | `HttpClient.DefaultRequestHeaders` | OkHttp interceptor | `httpClient.defaultHeaders` |
 | OAuth 2.0 client credentials | `TypedRest.OAuth` package: `OAuthHandler` + `OAuthOptions` | no built-in support: OkHttp interceptor that caches and refreshes the token | no built-in support: class derived from `DelegatingHttpClient` passed as fifth constructor argument |
+
+To also send Basic credentials when following links to other hosts, pass in an HTTP client configured with `AddBasicAuth()` (C#) or `withBasicAuth()` (Kotlin/Java). In TypeScript, a default `Authorization` header is only sent to the origin of `uri` unless you pass in your own `FetchHttpClient`.
 
 In C#, wrap an `HttpClient` around an `OAuthHandler` and pass it to the client's `HttpClient` constructor. The handler discovers the token endpoint via OpenID Connect discovery, reuses the token until shortly before expiry and retries once on `401`.
 
